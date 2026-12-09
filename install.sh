@@ -31,6 +31,8 @@ echo "Installing Transmission (cask)..."
 brew install --cask transmission
 echo "Installing IINA (cask)..."
 brew install --cask iina
+echo "Installing Handy (cask)..."
+brew install --cask handy
 
 echo "Installing TablePlus (cask)..."
 brew install --cask tableplus
@@ -90,7 +92,15 @@ eval "\$(fzf --zsh)"
 EOF
 fi
 
-# 10. Set default shell to ZSH if not already set
+# 10. Install inshellisense (IDE-style shell autocomplete)
+# Must be the last interactive snippet appended to ~/.zshrc.
+echo "Installing inshellisense..."
+npm install -g @microsoft/inshellisense
+if ! grep -q "inshellisense" ~/.zshrc 2>/dev/null; then
+    is init zsh >> ~/.zshrc
+fi
+
+# 11. Set default shell to ZSH if not already set
 if [[ "$SHELL" != "/bin/zsh" ]]; then
     echo "Setting default shell to ZSH..."
     chsh -s /bin/zsh
@@ -104,7 +114,7 @@ sudo scutil --set ComputerName "Kenny Coffie"
 sudo scutil --set HostName "kennymark"
 sudo scutil --set LocalHostName "kennymark"
 
-# 11. Configure macOS settings
+# 12. Configure macOS settings
 echo "Configuring macOS settings..."
 echo "Setting iOS Simulator screenshot location..."
 defaults write com.apple.iphonesimulator "ScreenShotSaveLocation" -string "~/Pictures/Simulator Screenshots"
