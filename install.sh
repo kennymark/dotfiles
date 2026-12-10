@@ -17,8 +17,8 @@ elif [[ -x /usr/local/bin/brew ]]; then
 fi
 
 # 2. Install Homebrew packages
-echo "Installing Homebrew packages (zsh, bat, zoxide, fzf, postgresql@18, gh, jq, rg, exa, fd, nano, cloc, git, trash-cli, wget, railway)..."
-brew install zsh bat zoxide fzf postgresql@18 gh jq rg exa fd nano cloc git trash-cli wget railway node watchman
+echo "Installing Homebrew packages (zsh, bat, zoxide, fzf, postgresql@18, gh, jq, rg, exa, fd, nano, cloc, git, trash-cli, wget, railway, fnm)..."
+brew install zsh bat zoxide fzf postgresql@18 gh jq rg exa fd nano cloc git trash-cli wget railway fnm watchman
 
 # 3. Install Homebrew casks
 echo "Installing Visual Studio Code (cask)..."
@@ -54,6 +54,31 @@ qlmarkdown webpquicklook tidal iterm2
 # 4. Install bun
 echo "Installing bun..."
 curl -fsSL https://bun.sh/install | bash
+
+# 4b. Install Node via fnm (replaces nvm)
+echo "Installing Node via fnm..."
+fnm install 24
+fnm default 24
+eval "$(fnm env --use-on-cd --shell bash)"
+if ! grep -q "# dotfiles: fnm" ~/.zshrc 2>/dev/null; then
+    cat >> ~/.zshrc <<'FNM_EOF'
+
+# dotfiles: fnm (replaces nvm)
+eval "$(fnm env --use-on-cd --shell zsh)"
+nvm() {
+  case "$1" in
+    ls|list) shift; fnm list "$@" ;;
+    alias)
+      if [[ $2 == default && -n $3 ]]; then fnm default "$3";
+      elif [[ $2 == default ]]; then fnm current;
+      else echo "nvm shim: only 'nvm alias default [version]' supported" >&2; return 1; fi ;;
+    uninstall|remove|rm) shift; fnm uninstall "$@" ;;
+    -v|--version) fnm --version ;;
+    *) fnm "$@" ;;
+  esac
+}
+FNM_EOF
+fi
 
 # 5. Install Kiro CLI
 echo "Installing Kiro CLI..."

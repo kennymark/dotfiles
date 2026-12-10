@@ -174,9 +174,20 @@ alias cd='z'
 
 
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"                   # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion" # This loads nvm bash_completion
+# dotfiles: fnm (replaces nvm)
+eval "$(fnm env --use-on-cd --shell zsh)"
+nvm() {
+  case "$1" in
+    ls|list) shift; fnm list "$@" ;;
+    alias)
+      if [[ $2 == default && -n $3 ]]; then fnm default "$3";
+      elif [[ $2 == default ]]; then fnm current;
+      else echo "nvm shim: only 'nvm alias default [version]' supported" >&2; return 1; fi ;;
+    uninstall|remove|rm) shift; fnm uninstall "$@" ;;
+    -v|--version) fnm --version ;;
+    *) fnm "$@" ;;
+  esac
+}
 
 # Fig post block. Keep at the bottom of this file.
 # # eval "$(starship init zsh)"
